@@ -1,11 +1,11 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { getProjects } from "../registry.js";
+import { registryService } from "../services/RegistryService.js";
 import type { ProjectRecord } from "../types.js";
 
 export async function listProjectsHandler(
   _req: FastifyRequest,
   reply: FastifyReply
 ): Promise<FastifyReply> {
-  const projects: ProjectRecord[] = await getProjects();
+  const projects: ProjectRecord[] = await registryService.getAllProjects();
   return reply.send(projects);
 }

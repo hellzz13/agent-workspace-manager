@@ -1,7 +1,7 @@
 import { execa } from "execa";
 import type { ResultPromise } from "execa";
 import { findFreePort } from "./port.js";
-import { getProject, upsertProject } from "./registry.js";
+import { registryService } from "./services/RegistryService.js";
 import type { ProjectRecord } from "./types.js";
 
 /**
@@ -13,7 +13,7 @@ import type { ProjectRecord } from "./types.js";
 const liveProcesses = new Map<string, ResultPromise>();
 
 export async function startProject(name: string): Promise<ProjectRecord> {
-  const record = await getProject(name);
+  const record = await registryService.getProjectByName(name);
   if (!record) throw new Error(`Projeto "${name}" não encontrado`);
 
   if (record.status === "running" && liveProcesses.has(name)) {
@@ -23,7 +23,7 @@ export async function startProject(name: string): Promise<ProjectRecord> {
   const port = await findFreePort();
   record.status = "starting";
   record.port = port;
-  await upsertProject(record);
+  await registryService.saveProject(record);
 
   const child = execa(
     "npm",
@@ -48,12 +48,12 @@ export async function startProject(name: string): Promise<ProjectRecord> {
   child
     .then(() => markStopped(name))
     .catch(async (err: unknown) => {
-      const rec = await getProject(name);
+      const rec = await registryService.getProjectByName(name);
       if (rec) {
         rec.status = "error";
         rec.lastError = err instanceof Error ? err.message : String(err);
         rec.pid = null;
-        await upsertProject(rec);
+        await registryService.saveProject(rec);
       }
       liveProcesses.delete(name);
     });
@@ -61,14 +61,14 @@ export async function startProject(name: string): Promise<ProjectRecord> {
   // pequena espera pra dar tempo do processo falhar cedo (porta ocupada, etc.)
   await new Promise((r) => setTimeout(r, 800));
 
-  const current = await getProject(name);
+  const current = await registryService.getProjectByName(name);
   const isProjectRunning = current !== null && current.status === "running";
   if (isProjectRunning) {
     current.status = "running";
-    await upsertProject(current);
+    await registryService.saveProject(current);
     return current;
   }
-  return (await getProject(name)) ?? record;
+  return (await registryService.getProjectByName(name)) ?? record;
 }
 
 export async function stopProject(name: string): Promise<void> {
@@ -81,12 +81,12 @@ export async function stopProject(name: string): Promise<void> {
 }
 
 async function markStopped(name: string): Promise<void> {
-  const rec = await getProject(name);
+  const rec = await registryService.getProjectByName(name);
   if (rec) {
     rec.status = "stopped";
     rec.port = null;
     rec.pid = null;
-    await upsertProject(rec);
+    await registryService.saveProject(rec);
   }
 }
 
@@ -98,7 +98,7 @@ export async function reconcileOnBoot(all: ProjectRecord[]): Promise<void> {
       rec.status = "stopped";
       rec.port = null;
       rec.pid = null;
-      await upsertProject(rec);
+      await registryService.saveProject(rec);
     }
   }
 }

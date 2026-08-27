@@ -3,7 +3,7 @@ import os from "node:os";
 import fs from "fs-extra";
 import { execa } from "execa";
 import type { CreateProjectInput, ProjectRecord } from "./types.js";
-import { upsertProject, getProject, removeProject as removeFromRegistry } from "./registry.js";
+import { registryService } from "./services/RegistryService.js";
 
 export const WORKSPACES_ROOT: string = path.join(
   process.env.WORKSPACES_ROOT ?? path.join(os.homedir(), "agent-workspaces")
@@ -24,7 +24,7 @@ export async function createProject(input: CreateProjectInput): Promise<ProjectR
   const { name, template = "vanilla-ts" } = input;
   assertSafeName(name);
 
-  const existing = await getProject(name);
+  const existing = await registryService.getProjectByName(name);
   if (existing) {
     throw new Error(`Já existe um projeto chamado "${name}"`);
   }
@@ -62,7 +62,7 @@ export async function createProject(input: CreateProjectInput): Promise<ProjectR
       createdAt: new Date().toISOString(),
       lastError: `Projeto criado, mas "npm install" falhou: ${(err as Error).message}. Rode "npm install" manualmente em ${projectPath}.`,
     };
-    await upsertProject(record);
+    await registryService.saveProject(record);
     return record;
   }
 
@@ -78,17 +78,17 @@ export async function createProject(input: CreateProjectInput): Promise<ProjectR
     createdAt: new Date().toISOString(),
   };
 
-  await upsertProject(record);
+  await registryService.saveProject(record);
   return record;
 }
 
 export async function deleteProject(name: string): Promise<void> {
   assertSafeName(name);
-  const record = await getProject(name);
+  const record = await registryService.getProjectByName(name);
   if (!record) return;
 
   await fs.remove(record.path);
-  await removeFromRegistry(name);
+  await registryService.removeProject(name);
 }
 
 /**

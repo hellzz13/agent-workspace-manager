@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { reconcileOnBoot } from "./runner.js";
-import { getProjects } from "./registry.js";
+import { registryService } from "./services/RegistryService.js";
 import { router } from "./router.js";
 
 const app = Fastify({ logger: true });
@@ -31,7 +31,7 @@ await app.register(router);
 
 const port = Number(process.env.PORT ?? 4000);
 
-await reconcileOnBoot(await getProjects());
+await reconcileOnBoot(await registryService.getAllProjects());
 await app.listen({ port, host: "0.0.0.0" });
 
 console.log(

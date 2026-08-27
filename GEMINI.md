@@ -7,7 +7,9 @@ Este documento serve como guia de arquitetura, convenções e tipagem para o pro
 - **Stack:** Node.js, Fastify, TypeScript, Zod, Execa, fs-extra.
 - **Arquitetura:** 
   - `src/dtos/`: Schemas de validação de entrada com **Zod** e inferência de tipos.
-  - `src/useCases/`: Lógica de negócio e manipuladores de rota com tipagem estrita de `FastifyRequest` e `FastifyReply`.
+  - `src/repositories/`: Interface de contrato (`IRegistryRepository`) e implementação (`JsonRegistryRepository`).
+  - `src/services/`: Camada de serviços de negócio (`RegistryService`).
+  - `src/useCases/`: Manipuladores de rota com tipagem estrita de `FastifyRequest` e `FastifyReply`.
   - `src/router.ts`: Plugin do Fastify que registra todas as rotas da aplicação.
   - `src/index.ts`: Ponto de entrada com tratador global de erros (`setErrorHandler`).
 
