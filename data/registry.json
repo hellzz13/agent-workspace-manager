@@ -1,0 +1,30 @@
+{
+  "meuapp": {
+    "name": "meuapp",
+    "path": "/Users/heliopalenca/agent-workspaces/meuapp",
+    "template": "react-ts",
+    "status": "stopped",
+    "port": null,
+    "pid": null,
+    "createdAt": "2026-08-19T02:26:49.536Z"
+  },
+  "meuapp2": {
+    "name": "meuapp2",
+    "path": "/Users/heliopalenca/agent-workspaces/meuapp2",
+    "template": "react-ts",
+    "status": "stopped",
+    "port": null,
+    "pid": null,
+    "createdAt": "2026-08-21T15:02:10.049Z"
+  },
+  "app-teste-1": {
+    "name": "app-teste-1",
+    "path": "/Users/heliopalenca/agent-workspaces/app-teste-1",
+    "template": "react-ts",
+    "status": "stopped",
+    "port": null,
+    "pid": null,
+    "createdAt": "2026-08-21T23:38:32.338Z",
+    "lastError": "Command failed with exit code 143: npm run dev -- --port 62511 --strictPort --host\n\n\n> app-teste-1@0.0.0 dev\n> vite --port 62511 --strictPort --host\n\n\n  VITE v8.2.2  ready in 707 ms\n\n  ➜  Local:   http://localhost:62511/\n  ➜  Network: http://192.168.15.6:62511/  en0"
+  }
+}
