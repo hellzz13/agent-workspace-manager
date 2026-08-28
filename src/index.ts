@@ -1,5 +1,8 @@
+import "dotenv/config";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+
+import fastifyReplyFrom from "@fastify/reply-from";
 import { reconcileOnBoot } from "./runner.js";
 import { registryService } from "./services/RegistryService.js";
 import { router } from "./router.js";
@@ -7,6 +10,11 @@ import { router } from "./router.js";
 const app = Fastify({ logger: true });
 
 await app.register(cors, { origin: true });
+
+// Registrar plugin de Proxy Reverso (@fastify/reply-from)
+await app.register(fastifyReplyFrom, {
+  http: {},
+});
 
 // Várias rotas (start/stop/delete) não esperam nenhum body, mas clients
 // como Postman às vezes mandam Content-Type: application/x-www-form-urlencoded
@@ -26,7 +34,7 @@ app.setErrorHandler((error, _req, reply) => {
   });
 });
 
-// Registra todas as rotas da aplicação
+// Registra todas as rotas da aplicação (API + Preview Proxy)
 await app.register(router);
 
 const port = Number(process.env.PORT ?? 4000);
